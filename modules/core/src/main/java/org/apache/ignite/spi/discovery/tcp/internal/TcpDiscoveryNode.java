@@ -82,7 +82,7 @@ public class TcpDiscoveryNode extends GridMetadataAwareAdapter implements Ignite
 
     /** */
     @GridToStringInclude
-    private Collection<InetSocketAddress> sockAddrs;
+    private volatile Collection<InetSocketAddress> sockAddrs;
 
     /** */
     @GridToStringInclude
@@ -409,6 +409,9 @@ public class TcpDiscoveryNode extends GridMetadataAwareAdapter implements Ignite
      * @return Addresses that could be used by discovery.
      */
     public Collection<InetSocketAddress> socketAddresses() {
+        if (sockAddrs == null)
+            sockAddrs = U.toSocketAddresses(this, discPort);
+
         return sockAddrs;
     }
 
@@ -611,8 +614,6 @@ public class TcpDiscoveryNode extends GridMetadataAwareAdapter implements Ignite
         addrs = U.readCollection(in);
         hostNames = U.readCollection(in);
         discPort = in.readInt();
-
-        sockAddrs = U.toSocketAddresses(this, discPort);
 
         Object consistentIdAttr = attrs.get(ATTR_NODE_CONSISTENT_ID);
 
